@@ -14,8 +14,7 @@
     "version",
     "snapshot",
     "alternate",
-    "non-destructive",
-    "lightroom"
+    "non-destructive"
   ],
   "license": "MIT",
   "minAppVersion": "2.4.5"
