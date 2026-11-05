@@ -2,7 +2,7 @@
 // file but keeps its own edits. Licensed under the MIT License (see LICENSE).
 //
 // A virtual copy is the lightest possible "duplicate": no pixels are copied and
-// no file is written. It is one extra catalog record (a fresh id pointing at the
+// no file is written. It is one extra catalogue record (a fresh id pointing at the
 // SAME source file) plus its own develop recipe — a few hundred bytes. The host
 // app re-attaches copies to their master's file on every project open, so they
 // persist across reloads while costing nothing on disk.
@@ -12,7 +12,7 @@ const EXT_ID = "com.safelight.virtual-copies";
 export function activate(api) {
   const { useCatalogStore } = api.stores;
 
-  // Resolve targeted ids to live catalog records, in catalog order.
+  // Resolve targeted ids to live catalogue records, in catalogue order.
   function mastersFor(ids) {
     if (!ids || ids.length === 0) return [];
     const want = new Set(ids);
@@ -142,5 +142,5 @@ export function activate(api) {
 
 export function deactivate() {
   // Nothing to tear down — the host sweeps the menu item, shortcut and settings
-  // automatically, and existing copies stay in the catalog on their own.
+  // automatically, and existing copies stay in the catalogue on their own.
 }

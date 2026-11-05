@@ -2,7 +2,7 @@
 
 **One file, as many versions as you want.** This extension lets you right-click
 any photo in your SafeLight Library and create a **virtual copy** — a second
-catalog entry that points at the *same* original file but carries its own edits,
+catalogue entry that points at the *same* original file but carries its own edits,
 crop, rating and metadata. Make a colour and a black-and-white from one RAW, try
 two crops side by side, keep a "client" and a "portfolio" edit of the same frame
 — without ever re-importing or duplicating a single pixel.
@@ -32,7 +32,7 @@ status bar and exported files.
 
 ## The lightest copy there is
 
-A virtual copy doesn't decode, render, or write an image. It is one small catalog
+A virtual copy doesn't decode, render, or write an image. It is one small catalogue
 record — a fresh id pointing at the original's file — plus its own develop recipe.
 That's a few hundred bytes. You can make a dozen versions of a 60 MB RAW and add
 essentially nothing to your project.
@@ -43,9 +43,9 @@ works: open it in Develop, adjust it, export it at full resolution. Only the
 
 ## Built to last across reloads
 
-Copies are real catalog entries, so they survive quitting and reopening the
+Copies are real catalogue entries, so they survive quitting and reopening the
 project. When SafeLight reopens a folder it re-attaches every copy to its
-original's file automatically. Remove the original from the catalog and its
+original's file automatically. Remove the original from the catalogue and its
 copies go with it; the file on disk is never touched either way.
 
 ## Settings
@@ -67,7 +67,7 @@ copies go with it; the file on disk is never touched either way.
 
 ## How it works
 
-The extension uses SafeLight's catalog API to add a new photo record that reuses
+The extension uses SafeLight's catalogue API to add a new photo record that reuses
 the original's file handle and (optionally) a verbatim clone of its saved develop
 stack. The host app's project scanner is virtual-copy aware: records that share a
 master's source file are re-bound to that file on every open instead of being
