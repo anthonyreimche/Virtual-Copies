@@ -1,8 +1,8 @@
 {
   "id": "com.safelight.virtual-copies",
   "name": "Virtual Copies",
-  "version": "1.0.1",
-  "description": "Right-click any photo to create a virtual copy — a second version that shares the original file but keeps its own edits. No pixels duplicated, no disk space used: a copy is a few hundred bytes. Make a colour and a black-and-white from one RAW, try two crops, keep alternates — without ever re-importing.",
+  "version": "1.1.0",
+  "description": "Right-click any photo to create a virtual copy — a second version that shares the original file but keeps its own edits. The image is never duplicated: a copy is a catalogue entry and a small preview, tens of kilobytes beside a RAW. Make a colour and a black-and-white from one RAW, try two crops, keep alternates — without ever re-importing.",
   "author": "Anthony Reimche",
   "main": "index.js",
   "categories": ["Library"],
@@ -17,5 +17,5 @@
     "non-destructive"
   ],
   "license": "MIT",
-  "minAppVersion": "2.4.5"
+  "minAppVersion": "3.2.8"
 }

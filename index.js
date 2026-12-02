@@ -1,18 +1,63 @@
 // Virtual Copies — create a second version of a photo that shares the original
 // file but keeps its own edits. Licensed under the MIT License (see LICENSE).
 //
-// A virtual copy is the lightest possible "duplicate": no pixels are copied and
-// no file is written. It is one extra catalogue record (a fresh id pointing at the
-// SAME source file) plus its own develop recipe — a few hundred bytes. The host
-// app re-attaches copies to their master's file on every project open, so they
-// persist across reloads while costing nothing on disk.
+// A virtual copy never duplicates the image file. It is one extra catalogue
+// record (a fresh id pointing at the SAME source file) plus its own develop
+// recipe; core keeps a small grid preview for it, as for any photo. The host app
+// re-attaches copies to their master's file on every project open, so they
+// persist across reloads.
 
 const EXT_ID = "com.safelight.virtual-copies";
+
+// The API's own error text is written for developers; the console keeps it, and
+// the notice says which part of making the copy failed in a photographer's words.
+const FAILED_STEP = {
+  read: "the original's edits couldn't be read",
+  write: "the copy's edits couldn't be saved",
+  add: "the copy couldn't be added to the catalogue",
+};
+
+const FAILED_STEP_MANY = {
+  read: "the originals' edits couldn't be read",
+  write: "the copies' edits couldn't be saved",
+  add: "the copies couldn't be added to the catalogue",
+};
+
+class CopyStepError extends Error {
+  constructor(step, cause) {
+    super(FAILED_STEP[step], { cause });
+    this.step = step;
+  }
+}
+
+async function inStep(step, run) {
+  try {
+    return await run();
+  } catch (err) {
+    throw new CopyStepError(step, err);
+  }
+}
+
+const stepOf = (err) => (err instanceof CopyStepError ? err.step : null);
+
+// Failures for different reasons share no one reason worth naming; the console
+// keeps each photo's own.
+function reasonFor(failures) {
+  const steps = new Set(failures.map(({ err }) => stepOf(err)));
+  if (steps.size !== 1) return null;
+  const [step] = steps;
+  if (step === null) return null;
+  return (failures.length === 1 ? FAILED_STEP : FAILED_STEP_MANY)[step];
+}
+
+function outcomeOf(madeCount) {
+  if (madeCount === 0) return "Nothing was changed.";
+  return madeCount === 1 ? "The other copy was made." : `The other ${madeCount} copies were made.`;
+}
 
 export function activate(api) {
   const { useCatalogStore } = api.stores;
 
-  // Resolve targeted ids to live catalogue records, in catalogue order.
   function mastersFor(ids) {
     if (!ids || ids.length === 0) return [];
     const want = new Set(ids);
@@ -36,68 +81,108 @@ export function activate(api) {
     }
   }
 
-  // Clone one master into a virtual copy: a new id on the same file, a distinct
-  // copy name, the same metadata, and (optionally) the same edits.
+  // The project scan reopens a frame's copies after their original in the order
+  // they were made, so a new copy goes after the last one to keep the grid steady.
+  function lastVersionId(rootId, fallbackId) {
+    const { photos } = useCatalogStore.getState();
+    for (let i = photos.length - 1; i >= 0; i--) {
+      if (photos[i].id === rootId || photos[i].copyOf === rootId) return photos[i].id;
+    }
+    return fallbackId;
+  }
+
+  // Undone steps belong to the photo they were undone on: a new copy has no redo.
+  function withoutRedo({ stack, currentIndex }) {
+    const inRange = Number.isInteger(currentIndex) && currentIndex >= 0 && currentIndex < stack.length;
+    return { stack: inRange ? stack.slice(0, currentIndex + 1) : stack, currentIndex };
+  }
+
+  // The original's preview stands for the copy only when it shows the look the
+  // copy opens with. One drawn with an edit (previewEdit names it) doesn't suit a
+  // copy without that edit; with no preview, core builds the copy's own from the file.
+  function withPreview(record, master, inheritEdits) {
+    if (!inheritEdits && master.previewEdit !== undefined) {
+      delete record.previewEdit;
+      delete record.previewRotation;
+      return { ...record, thumbnailBlob: null, thumbnailUrl: null };
+    }
+    const blob = master.thumbnailBlob ?? null;
+    // Its own object URL, so revoking one never frees the other's.
+    return { ...record, thumbnailBlob: blob, thumbnailUrl: blob ? URL.createObjectURL(blob) : null };
+  }
+
   async function copyOne(master, inheritEdits) {
     const copyId = crypto.randomUUID();
     // Always point at the ROOT master (the record that owns the file on disk),
     // so a copy-of-a-copy still re-attaches to a real file on reload.
     const rootId = master.copyOf ?? master.id;
-    const copy = {
-      ...master,
-      id: copyId,
-      copyOf: rootId,
-      copyName: nextCopyName(rootId),
-      // Reuse the master's in-memory preview — a copy looks identical at birth —
-      // but give it its own object URL so revoking one never frees the other's.
-      thumbnailBlob: master.thumbnailBlob ?? null,
-      thumbnailUrl: master.thumbnailBlob
-        ? URL.createObjectURL(master.thumbnailBlob)
-        : null,
-    };
+    const copy = withPreview(
+      { ...master, id: copyId, copyOf: rootId, copyName: nextCopyName(rootId) },
+      master,
+      inheritEdits,
+    );
 
-    // Persist + insert right after the master so it stays adjacent in the grid.
-    await api.catalog.addPhotos([copy], { afterId: master.id });
-
+    // The edits are stored before the record, so a failure leaves no copy behind
+    // without them: an edit whose photo never arrives is dropped on the next open.
     if (inheritEdits) {
-      const edit = await api.catalog.getEditState(master.id);
+      const edit = await inStep("read", () => api.catalog.getEditState(master.id));
       if (edit && Array.isArray(edit.stack) && edit.stack.length > 0) {
-        // Clone the saved develop stack verbatim onto the copy's id, so it opens
-        // looking exactly like the master and diverges only when you edit it.
-        await api.catalog.putEditState({
-          photoId: copyId,
-          stack: edit.stack,
-          currentIndex: edit.currentIndex,
-        });
+        const own = { photoId: copyId, ...withoutRedo(edit) };
+        await inStep("write", () => api.catalog.putEditState(own));
       }
     }
 
+    const afterId = lastVersionId(rootId, master.id);
+    await inStep("add", () => api.catalog.addPhotos([copy], { afterId }));
     return copyId;
+  }
+
+  // Error notices stay until dismissed, so only the latest run's failure is kept
+  // up: an older one is stale once the person has tried again.
+  let failureNotice = null;
+
+  function clearFailure() {
+    failureNotice?.close();
+    failureNotice = null;
+  }
+
+  function reportFailures(failures, madeCount) {
+    if (failures.length === 0) return;
+    const name = api.catalog.photoDisplayName(failures[0].master);
+    const reason = reasonFor(failures);
+    const what =
+      failures.length === 1
+        ? `Couldn't create a virtual copy of ${name}`
+        : `Couldn't create virtual copies of ${failures.length} photos, starting with ${name}`;
+    const message = `${what}${reason ? `: ${reason}` : ""}. ${outcomeOf(madeCount)}`;
+    failureNotice = api.ui.notify({ message, tone: "error" });
   }
 
   async function createCopies(ids) {
     const masters = mastersFor(ids);
     if (masters.length === 0) return;
+    clearFailure();
 
     const inheritEdits = api.settings.get("inheritEdits", true);
     const created = [];
+    const failures = [];
     for (const master of masters) {
       try {
         created.push(await copyOne(master, inheritEdits));
       } catch (err) {
-        console.warn(`[${EXT_ID}] failed to copy ${master.filename}:`, err);
+        console.warn(`[${EXT_ID}] failed to copy ${api.catalog.photoDisplayName(master)}:`, err instanceof CopyStepError ? err.cause : err);
+        failures.push({ master, err });
       }
     }
 
-    // Surface the result: select the new copies and focus the first.
     if (created.length > 0) {
       const store = useCatalogStore.getState();
       store.selectAll(created);
       store.setActivePhoto(created[0]);
     }
+    reportFailures(failures, created.length);
   }
 
-  // Right-click a photo (or a multi-selection) in the Library grid.
   api.registerGridMenuItem({
     id: `${EXT_ID}.create`,
     order: 10,
@@ -108,7 +193,6 @@ export function activate(api) {
     onClick: (ids) => void createCopies(ids),
   });
 
-  // Keyboard shortcut (Lightroom's Ctrl+'), acting on the current selection.
   api.registerKeybinding({
     id: `${EXT_ID}.create`,
     label: "Create virtual copy",
@@ -132,7 +216,6 @@ export function activate(api) {
       {
         key: "inheritEdits",
         label: "New copies inherit the original's edits",
-        hint: "On: a copy opens looking identical to the original, then you edit it independently. Off: copies start from default settings.",
         type: "boolean",
         default: true,
       },
