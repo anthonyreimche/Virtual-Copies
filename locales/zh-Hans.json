@@ -1,0 +1,18 @@
+{
+  "Virtual Copies": "虚拟副本",
+  "New copies inherit the original's edits": "新副本沿用原始照片的编辑",
+  "Create virtual copy": "创建虚拟副本",
+  "Create virtual copies ({count})": "创建虚拟副本（{count}）",
+  "Couldn't create a virtual copy of {name}.": "无法创建 {name} 的虚拟副本。",
+  "Couldn't create a virtual copy of {name}: the original's edits couldn't be read.": "无法创建 {name} 的虚拟副本：无法读取原始照片的编辑。",
+  "Couldn't create a virtual copy of {name}: the copy's edits couldn't be saved.": "无法创建 {name} 的虚拟副本：无法保存副本的编辑。",
+  "Couldn't create a virtual copy of {name}: the copy couldn't be added to the catalogue.": "无法创建 {name} 的虚拟副本：无法将副本添加到目录。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}.": "无法为 {count} 张照片（从 {name} 开始）创建虚拟副本。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the originals' edits couldn't be read.": "无法为 {count} 张照片（从 {name} 开始）创建虚拟副本：无法读取原始照片的编辑。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies' edits couldn't be saved.": "无法为 {count} 张照片（从 {name} 开始）创建虚拟副本：无法保存副本的编辑。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies couldn't be added to the catalogue.": "无法为 {count} 张照片（从 {name} 开始）创建虚拟副本：无法将副本添加到目录。",
+  "Nothing was changed.": "未做任何更改。",
+  "The other copy was made.": "另一个副本已创建。",
+  "The other {count} copies were made.": "其余 {count} 个副本已创建。",
+  "{failure} {outcome}": "{failure}{outcome}"
+}

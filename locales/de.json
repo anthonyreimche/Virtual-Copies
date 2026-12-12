@@ -1,0 +1,18 @@
+{
+  "Virtual Copies": "Virtuelle Kopien",
+  "New copies inherit the original's edits": "Neue Kopien übernehmen die Bearbeitungen des Originals",
+  "Create virtual copy": "Virtuelle Kopie erstellen",
+  "Create virtual copies ({count})": "Virtuelle Kopien erstellen ({count})",
+  "Couldn't create a virtual copy of {name}.": "Von {name} konnte keine virtuelle Kopie erstellt werden.",
+  "Couldn't create a virtual copy of {name}: the original's edits couldn't be read.": "Von {name} konnte keine virtuelle Kopie erstellt werden: Die Bearbeitungen des Originals konnten nicht gelesen werden.",
+  "Couldn't create a virtual copy of {name}: the copy's edits couldn't be saved.": "Von {name} konnte keine virtuelle Kopie erstellt werden: Die Bearbeitungen der Kopie konnten nicht gespeichert werden.",
+  "Couldn't create a virtual copy of {name}: the copy couldn't be added to the catalogue.": "Von {name} konnte keine virtuelle Kopie erstellt werden: Die Kopie konnte nicht zum Katalog hinzugefügt werden.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}.": "Von {count} Fotos, beginnend mit {name}, konnten keine virtuellen Kopien erstellt werden.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the originals' edits couldn't be read.": "Von {count} Fotos, beginnend mit {name}, konnten keine virtuellen Kopien erstellt werden: Die Bearbeitungen der Originale konnten nicht gelesen werden.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies' edits couldn't be saved.": "Von {count} Fotos, beginnend mit {name}, konnten keine virtuellen Kopien erstellt werden: Die Bearbeitungen der Kopien konnten nicht gespeichert werden.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies couldn't be added to the catalogue.": "Von {count} Fotos, beginnend mit {name}, konnten keine virtuellen Kopien erstellt werden: Die Kopien konnten nicht zum Katalog hinzugefügt werden.",
+  "Nothing was changed.": "Es wurde nichts geändert.",
+  "The other copy was made.": "Die andere Kopie wurde erstellt.",
+  "The other {count} copies were made.": "Die anderen {count} Kopien wurden erstellt.",
+  "{failure} {outcome}": "{failure} {outcome}"
+}

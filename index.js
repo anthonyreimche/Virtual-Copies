@@ -11,21 +11,24 @@ const EXT_ID = "com.safelight.virtual-copies";
 
 // The API's own error text is written for developers; the console keeps it, and
 // the notice says which part of making the copy failed in a photographer's words.
-const FAILED_STEP = {
-  read: "the original's edits couldn't be read",
-  write: "the copy's edits couldn't be saved",
-  add: "the copy couldn't be added to the catalogue",
+// "none" is a failure with no one step worth naming.
+const FAILED_ONE = {
+  none: "Couldn't create a virtual copy of {name}.",
+  read: "Couldn't create a virtual copy of {name}: the original's edits couldn't be read.",
+  write: "Couldn't create a virtual copy of {name}: the copy's edits couldn't be saved.",
+  add: "Couldn't create a virtual copy of {name}: the copy couldn't be added to the catalogue.",
 };
 
-const FAILED_STEP_MANY = {
-  read: "the originals' edits couldn't be read",
-  write: "the copies' edits couldn't be saved",
-  add: "the copies couldn't be added to the catalogue",
+const FAILED_MANY = {
+  none: "Couldn't create virtual copies of {count} photos, starting with {name}.",
+  read: "Couldn't create virtual copies of {count} photos, starting with {name}: the originals' edits couldn't be read.",
+  write: "Couldn't create virtual copies of {count} photos, starting with {name}: the copies' edits couldn't be saved.",
+  add: "Couldn't create virtual copies of {count} photos, starting with {name}: the copies couldn't be added to the catalogue.",
 };
 
 class CopyStepError extends Error {
   constructor(step, cause) {
-    super(FAILED_STEP[step], { cause });
+    super(`the ${step} step failed`, { cause });
     this.step = step;
   }
 }
@@ -42,17 +45,16 @@ const stepOf = (err) => (err instanceof CopyStepError ? err.step : null);
 
 // Failures for different reasons share no one reason worth naming; the console
 // keeps each photo's own.
-function reasonFor(failures) {
+function sharedStep(failures) {
   const steps = new Set(failures.map(({ err }) => stepOf(err)));
-  if (steps.size !== 1) return null;
+  if (steps.size !== 1) return "none";
   const [step] = steps;
-  if (step === null) return null;
-  return (failures.length === 1 ? FAILED_STEP : FAILED_STEP_MANY)[step];
+  return step ?? "none";
 }
 
-function outcomeOf(madeCount) {
-  if (madeCount === 0) return "Nothing was changed.";
-  return madeCount === 1 ? "The other copy was made." : `The other ${madeCount} copies were made.`;
+function outcomeOf(t, madeCount) {
+  if (madeCount === 0) return t("Nothing was changed.");
+  return madeCount === 1 ? t("The other copy was made.") : t("The other {count} copies were made.", { count: madeCount });
 }
 
 export function activate(api) {
@@ -148,13 +150,12 @@ export function activate(api) {
 
   function reportFailures(failures, madeCount) {
     if (failures.length === 0) return;
+    const t = (key, values) => api.i18n.t(key, values);
     const name = api.catalog.photoDisplayName(failures[0].master);
-    const reason = reasonFor(failures);
-    const what =
-      failures.length === 1
-        ? `Couldn't create a virtual copy of ${name}`
-        : `Couldn't create virtual copies of ${failures.length} photos, starting with ${name}`;
-    const message = `${what}${reason ? `: ${reason}` : ""}. ${outcomeOf(madeCount)}`;
+    const step = sharedStep(failures);
+    const failure =
+      failures.length === 1 ? t(FAILED_ONE[step], { name }) : t(FAILED_MANY[step], { count: failures.length, name });
+    const message = t("{failure} {outcome}", { failure, outcome: outcomeOf(t, madeCount) });
     failureNotice = api.ui.notify({ message, tone: "error" });
   }
 
@@ -188,8 +189,8 @@ export function activate(api) {
     order: 10,
     label: (ids) =>
       ids.length > 1
-        ? `Create virtual copies (${ids.length})`
-        : "Create virtual copy",
+        ? api.i18n.t("Create virtual copies ({count})", { count: ids.length })
+        : api.i18n.t("Create virtual copy"),
     onClick: (ids) => void createCopies(ids),
   });
 

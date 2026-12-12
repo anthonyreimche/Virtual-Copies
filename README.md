@@ -60,6 +60,14 @@ copies go with it; the file on disk is never touched either way.
 | --- | --- |
 | **New copies inherit the original's edits** | On (default): a copy starts looking exactly like the original. Off: copies start from default/as-shot settings. |
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the menu item, the shortcut's name,
+the setting and the notices follow Safelight's language: English, French, German,
+Simplified Chinese and Traditional Chinese. The translations are in `locales/`,
+keyed by the English text. A copy's name (`copy`, `copy 2`, …) stays in English,
+because it is saved with the copy and goes into exported file names.
+
 ## Tips
 
 - Stack up alternates of one frame: select an original and press **Ctrl+'** a few
@@ -83,7 +91,7 @@ your machine.
 ## Building & publishing
 
 This is a single-file extension — `index.js` is the entire bundle and there is no
-build step. It needs Safelight 3.2.8 or later. Run the tests with
+build step. It needs Safelight 3.2.11 or later. Run the tests with
 `node --test "test/*.test.mjs"`. To try it locally, copy `index.js` and
 `safelight.json` into Safelight's `plugins/<extension-id>/` directory (or
 install the repo from the in-app Extensions store once it's tagged

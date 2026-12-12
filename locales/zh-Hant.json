@@ -1,0 +1,18 @@
+{
+  "Virtual Copies": "虛擬複本",
+  "New copies inherit the original's edits": "新複本沿用原始相片的編輯",
+  "Create virtual copy": "建立虛擬複本",
+  "Create virtual copies ({count})": "建立虛擬複本（{count}）",
+  "Couldn't create a virtual copy of {name}.": "無法建立 {name} 的虛擬複本。",
+  "Couldn't create a virtual copy of {name}: the original's edits couldn't be read.": "無法建立 {name} 的虛擬複本：無法讀取原始相片的編輯。",
+  "Couldn't create a virtual copy of {name}: the copy's edits couldn't be saved.": "無法建立 {name} 的虛擬複本：無法儲存複本的編輯。",
+  "Couldn't create a virtual copy of {name}: the copy couldn't be added to the catalogue.": "無法建立 {name} 的虛擬複本：無法將複本加入目錄。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}.": "無法為 {count} 張相片（從 {name} 開始）建立虛擬複本。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the originals' edits couldn't be read.": "無法為 {count} 張相片（從 {name} 開始）建立虛擬複本：無法讀取原始相片的編輯。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies' edits couldn't be saved.": "無法為 {count} 張相片（從 {name} 開始）建立虛擬複本：無法儲存複本的編輯。",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies couldn't be added to the catalogue.": "無法為 {count} 張相片（從 {name} 開始）建立虛擬複本：無法將複本加入目錄。",
+  "Nothing was changed.": "未做任何變更。",
+  "The other copy was made.": "另一個複本已建立。",
+  "The other {count} copies were made.": "其餘 {count} 個複本已建立。",
+  "{failure} {outcome}": "{failure}{outcome}"
+}

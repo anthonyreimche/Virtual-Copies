@@ -107,6 +107,10 @@ function host({ photos = [makeMaster()], edits = { "master-1": twoStepEdit }, in
         edits[st.photoId] = st;
       },
     },
+    i18n: {
+      t: (key, values) =>
+        key.replace(/\{(\w+)\}/g, (token, name) => (values?.[name] === undefined ? token : String(values[name]))),
+    },
     registerGridMenuItem: (c) => (registered.menu = c),
     registerKeybinding: (c) => (registered.key = c),
     registerSettings: (c) => (registered.settings = c),

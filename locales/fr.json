@@ -1,0 +1,18 @@
+{
+  "Virtual Copies": "Copies virtuelles",
+  "New copies inherit the original's edits": "Les nouvelles copies reprennent les retouches de l'original",
+  "Create virtual copy": "Créer une copie virtuelle",
+  "Create virtual copies ({count})": "Créer des copies virtuelles ({count})",
+  "Couldn't create a virtual copy of {name}.": "Impossible de créer une copie virtuelle de {name}.",
+  "Couldn't create a virtual copy of {name}: the original's edits couldn't be read.": "Impossible de créer une copie virtuelle de {name} : les retouches de l'original n'ont pas pu être lues.",
+  "Couldn't create a virtual copy of {name}: the copy's edits couldn't be saved.": "Impossible de créer une copie virtuelle de {name} : les retouches de la copie n'ont pas pu être enregistrées.",
+  "Couldn't create a virtual copy of {name}: the copy couldn't be added to the catalogue.": "Impossible de créer une copie virtuelle de {name} : la copie n'a pas pu être ajoutée au catalogue.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}.": "Impossible de créer des copies virtuelles de {count} photos, à commencer par {name}.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the originals' edits couldn't be read.": "Impossible de créer des copies virtuelles de {count} photos, à commencer par {name} : les retouches des originaux n'ont pas pu être lues.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies' edits couldn't be saved.": "Impossible de créer des copies virtuelles de {count} photos, à commencer par {name} : les retouches des copies n'ont pas pu être enregistrées.",
+  "Couldn't create virtual copies of {count} photos, starting with {name}: the copies couldn't be added to the catalogue.": "Impossible de créer des copies virtuelles de {count} photos, à commencer par {name} : les copies n'ont pas pu être ajoutées au catalogue.",
+  "Nothing was changed.": "Rien n'a été modifié.",
+  "The other copy was made.": "L'autre copie a été créée.",
+  "The other {count} copies were made.": "Les {count} autres copies ont été créées.",
+  "{failure} {outcome}": "{failure} {outcome}"
+}
